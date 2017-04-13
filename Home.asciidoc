@@ -16,33 +16,50 @@
   Usage of clock_gettime() or gettimeofday() on my 2.9-3.9Ghz Intel i7-4910MQ 4/8 core CPU 
   has a basic floor minimum latency of @ 600uS (nano-seconds) under Linux .
    
-  This is ONLY because of User<->Kernel Address Space switching, since for CLOCK_MONOTONIC_RAW
-  clocks, Linux should be only reading the TSC , and performing the conversion : 
-       U64_t s_ns = ( IA64_rdtscp() * vsyscall_gtod_data->mult) >> vsyscall_gtod_data->shift ;
-       *((struct timespec*)tsp) = { .tv_sec = s_ns >> 32, s_ns & ((1UL<<30)-1) };
+  This is ONLY because of User<->Kernel Address Space switching, since for 
+  CLOCK_MONOTONIC_RAW clocks, Linux should be only reading the TSC , and 
+  performing the conversion : 
+       U64_t s_ns = ( IA64_rdtscp() * vsyscall_gtod_data->mult) 
+                  >> vsyscall_gtod_data->shift ;
+       *((struct timespec*)tsp) = { .tv_sec  = s_ns >> 32, 
+                                    .tv_nsec = s_ns & ((1UL<<31)-1) 
+                                  };
        
-  The goal of IA64_TSC_LNX is to access the actual same 'vsyscall_gtod_data' structure that
-  linux does from user-space, which is possible because this structure is
-  pointed to by the 'vvar_vdso_gtod_data' in the VDSO , which is accessable to user space programs.
-  GLIBC does not and will not use this fact (  https://sourceware.org/bugzilla/show_bug.cgi?id=21305 ) 
-  while Debian / Ubuntu libc do .
+  The goal of IA64_TSC_LNX is to access (RO) the actual same 'vsyscall_gtod_data' 
+  structure that the linux kernel does from user-space, which is possible because 
+  this structure is pointed to by the 'vvar_vdso_gtod_data' in the VDSO , which is 
+  accessible to user space programs.
   
-  The latency of a "C" + assembly language coded function that implements the above 2 lines in user 
-  space is @ 8ns under Linux 4.10 .  Contrast 8ns with 600ns, being the minimum time that can
-  be measured by user-space programs on the system, and the incentive for writing such a library
-  becomes apparent.
+  GLIBC does not and will not use this fact 
+  (  https://sourceware.org/bugzilla/show_bug.cgi?id=21305 ) 
+  while Ubuntu libc does .
   
-  Also the mixture of time related data types in Linux (struct timeval, struct timespec, 
-  struct localtime) could certainly benefit from a single overall 'TimeStamp_t' wrapper,
-  which is what the RT_LNX_TS library provides.  This datatype provides for representation
-  of a 32-bit second and 30-bit nanosecond in a single 64-bit integer value, to represent
-  durations of up to 8 years extremely efficiently. The insistence of modern Linux on 64-bit
-  second values makes all time-related arithmetic have to be done in the 128-bit domain - this
-  is unecessary and a waste of CPU cycles for 99% of timestamp / duration using applications . 
+  The latency of a "C" + assembly language coded function that implements the above 
+  2 lines in user space is @ 8ns under Linux 4.10+ .
+  
+  Contrast 8ns with 600ns, being the minimum time that can
+  be measured by user-space programs on the system, and the 
+  incentive for writing such a library becomes apparent.
+  
+  Also the mixture of time related data types in Linux 
+  (time_t, clock_t, struct timeval, struct timespec, struct localtime) 
+  could certainly benefit from a single overall 'TimeStamp_t' wrapper,
+  which is what the RT_LNX_TS library provides.  
+  
+  This datatype provides for representation of a 32-bit second and 30-bit 
+  nanosecond in a single 64-bit bit-field integer value, to represent
+  durations of up to 8 years extremely efficiently in a single 64-bit number.
  
+  The insistence of modern Linux on 64-bit second values makes all 
+  time-related arithmetic with sub-second precision have to be done in 
+  the 128-bit domain - this is unecessary and a waste of CPU cycles for 
+  @ 99% of timestamp / duration using applications, IMHO .
+
   Will come with : 
      o The BASH shell 'built-ins' : timestamp and duration, which make time 
-       measurements in BASH shell process
+       measurements in BASH shell process, and 'time_hi_res', a replacement
+       for 'time' that uses IA64_rdtscp on Intel and uses getrusage(2) to 
+       very accurately time commands .
      o A Java package wrapper : libJNI_RT_LNX_Time.so / JNI_RT_LNX_Time.jar
        org.chronos.RT_LNX_TS.*    
      o A PERL module  wrapper : RT_LNX::Time : RT_LNX/Time.pm    
