@@ -20,7 +20,7 @@
  
   The ONLY available UNADJUSTED time stamp available to user-space processes on Linux,
   which is NOT subject to any wall-clock time or timezone step change adjustments, is :  
-     clock_gettime( CLOCK_REALTIME_MONOTONIC, ((struct timespec*)tsp) );
+     clock_gettime( CLOCK_MONOTONIC_RAW, ((struct timespec*)tsp) );
   which cannot measure times on my system of < 600nS .
      
   This is ONLY because of User<->Kernel Address Space switching, since for 
