@@ -8,19 +8,24 @@
  
  To be used by another new project  :   RT_TS_LNX   
     A full-featured real-time timestamp & duration value library for C & C++ , 
-    using libIA64_TSC_LNX to replace clock_gettime() / gettimeofday() on x86_64 / IA64,  
-    and providing an implementation of latest C++17+ STL std::clock* & std::time* interfaces.
+    using libIA64_TSC_LNX to replace clock_gettime() / gettimeofday() on 
+    Intel x86_64 / IA64 processor platforms.  
+    and providing an implementation of latest C++17+ STL std::clock* & 
+    std::time* interfaces.
  
   Will come with : 
-
-     o libJNI_RT_LNX_Time.so / JNI_RT_LNX_Time.jar org.chronos.RT_LNX_TS.* Java package   
-     o RT_LNX/Time.pm : A PERL wrapper  
-  & it will be a simple exercise for users to construct their own Python / Ruby wrappers.  
+     o The BASH shell 'built-ins' : timestamp and duration, which make time measurements in BASH shell process
+     o A Java package wrapper : libJNI_RT_LNX_Time.so / JNI_RT_LNX_Time.jar org.chronos.RT_LNX_TS.*    
+     o A PERL module  wrapper : RT_LNX::Time : RT_LNX/Time.pm    
+  & it will be a simple exercise for developer users to construct their own Python / Ruby /
+  $ScriptingLanguageX wrappers.  
 
  USERS PLEASE NOTE :    
 
-     THIS PACKAGE IS NOT YET READY .  I am creating the GIT today (2017-04-15) which is my first GitHub project .  
-     This message will disappear in a few days . 
+     THIS PACKAGE IS NOT YET READY .  I am creating the GIT today (2017-04-15) which is my first GitHub project ,
+     to see what facilities GitHub provides & plan how to structure build.
+ 
+     This message will disappear in a few days when the project should be considered 'Ready For Download'.
 
      I would make this GIT private during this period, but I don't want to pay a monthly fee for this.
 
