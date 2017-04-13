@@ -15,8 +15,13 @@
  Why ?
   Usage of clock_gettime() or gettimeofday() on my 2.9-3.9Ghz Intel i7-4910MQ
   4/8 core CPU has a basic floor minimum latency (minimum time that can be measured)
-  of @ 600nS (nano-seconds) under Linux .
-   
+  of @ 600nS (nano-seconds) under Linux by entering the kernel.
+ 
+  The ONLY available UNADJUSTED time stamp available to user-space processes on Linux,
+  which is NOT subject to any wall-clock time or timezone step change adjustments, is :  
+     clock_gettime( CLOCK_REALTIME_MONOTONIC, ((struct timespec*)tsp) );
+  which cannot measure times on my system of < 600nS .
+     
   This is ONLY because of User<->Kernel Address Space switching, since for 
   CLOCK_MONOTONIC_RAW clocks, Linux should be only reading the TSC on my platform, 
   and performing the conversion : 
@@ -25,7 +30,8 @@
        *((struct timespec*)tsp) = { .tv_sec  = s_ns >> 32, 
                                     .tv_nsec = s_ns & ((1UL<<31)-1) 
                                   };
-       
+  (see arch/x86/entry/vdso/vclock_gettime.c, kernel/clocksource.c ...)
+  
   The goal of IA64_TSC_LNX is to access (RO) the actual same 'vsyscall_gtod_data' 
   structure that the linux kernel does from user-space, which is possible because 
   this structure is pointed to by the 'vvar_vdso_gtod_data' in the VDSO , which is 
@@ -33,7 +39,7 @@
   
   GLIBC does not and will not use this fact 
   (  https://sourceware.org/bugzilla/show_bug.cgi?id=21305 ) 
-  while Ubuntu libc does .
+  while Ubuntu (+Debian?) eglibc? / libc6  libc does .
   
   The latency of a "C" + assembly language coded function that implements the above 
   2 lines in user space is @ 8ns under Linux 4.10+ .
