@@ -15,7 +15,7 @@
  Why ?
   Usage of clock_gettime() or gettimeofday() on my 2.9-3.9Ghz Intel i7-4910MQ
   4/8 core CPU has a basic floor minimum latency (minimum time that can be measured)
-  of @ 600uS (nano-seconds) under Linux .
+  of @ 600nS (nano-seconds) under Linux .
    
   This is ONLY because of User<->Kernel Address Space switching, since for 
   CLOCK_MONOTONIC_RAW clocks, Linux should be only reading the TSC on my platform, 
