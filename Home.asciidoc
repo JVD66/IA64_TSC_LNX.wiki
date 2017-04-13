@@ -14,16 +14,18 @@
     std::time* interfaces.
  
   Will come with : 
-     o The BASH shell 'built-ins' : timestamp and duration, which make time measurements in BASH shell process
-     o A Java package wrapper : libJNI_RT_LNX_Time.so / JNI_RT_LNX_Time.jar org.chronos.RT_LNX_TS.*    
+     o The BASH shell 'built-ins' : timestamp and duration, which make time 
+       measurements in BASH shell process
+     o A Java package wrapper : libJNI_RT_LNX_Time.so / JNI_RT_LNX_Time.jar
+       org.chronos.RT_LNX_TS.*    
      o A PERL module  wrapper : RT_LNX::Time : RT_LNX/Time.pm    
-  & it will be a simple exercise for developer users to construct their own Python / Ruby /
-  $ScriptingLanguageX wrappers.  
+    & it will be a simple exercise for developer users to construct their own 
+    Python / Ruby / $ScriptingLanguageX wrappers.  
 
  USERS PLEASE NOTE :    
 
      THIS PACKAGE IS NOT YET READY .  I am creating the GIT today (2017-04-15) which is my first GitHub project ,
-     to see what facilities GitHub provides & plan how to structure build.
+     to see what facilities GitHub provides & plan how to structure build & repository .
  
      This message will disappear in a few days when the project should be considered 'Ready For Download'.
 
