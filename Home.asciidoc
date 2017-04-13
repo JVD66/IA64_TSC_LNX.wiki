@@ -9,9 +9,36 @@
  To be used by another new project  :   RT_TS_LNX   
     A full-featured real-time timestamp & duration value library for C & C++ , 
     using libIA64_TSC_LNX to replace clock_gettime() / gettimeofday() on 
-    Intel x86_64 / IA64 processor platforms.  
-    and providing an implementation of latest C++17+ STL std::clock* & 
-    std::time* interfaces.
+    Intel x86_64 / IA64 processor platforms, and providing an implementation of 
+    latest C++17+ STL std::clock* & std::time* interfaces.
+ 
+ Why ?
+  Usage of clock_gettime() or gettimeofday() on my 2.9-3.9Ghz Intel i7-4910MQ 4/8 core CPU 
+  has a basic floor minimum latency of @ 600uS (nano-seconds) under Linux .
+   
+  This is ONLY because of User<->Kernel Address Space switching, since for CLOCK_MONOTONIC_RAW
+  clocks, Linux should be only reading the TSC , and performing the conversion : 
+       U64_t s_ns = ( IA64_rdtscp() * vsyscall_gtod_data->mult) >> vsyscall_gtod_data->shift ;
+       *((struct timespec*)tsp) = { .tv_sec = s_ns >> 32, s_ns & ((1UL<<30)-1) };
+       
+  The goal of IA64_TSC_LNX is to access the actual same 'vsyscall_gtod_data' structure that
+  linux does from user-space, which is possible because this structure is
+  pointed to by the 'vvar_vdso_gtod_data' in the VDSO , which is accessable to user space programs.
+  GLIBC does not and will not use this fact (  https://sourceware.org/bugzilla/show_bug.cgi?id=21305 ) 
+  while Debian / Ubuntu libc do .
+  
+  The latency of a "C" + assembly language coded function that implements the above 2 lines in user 
+  space is @ 8ns under Linux 4.10 .  Contrast 8ns with 600ns, being the minimum time that can
+  be measured by user-space programs on the system, and the incentive for writing such a library
+  becomes apparent.
+  
+  Also the mixture of time related data types in Linux (struct timeval, struct timespec, 
+  struct localtime) could certainly benefit from a single overall 'TimeStamp_t' wrapper,
+  which is what the RT_LNX_TS library provides.  This datatype provides for representation
+  of a 32-bit second and 30-bit nanosecond in a single 64-bit integer value, to represent
+  durations of up to 8 years extremely efficiently. The insistence of modern Linux on 64-bit
+  second values makes all time-related arithmetic have to be done in the 128-bit domain - this
+  is unecessary and a waste of CPU cycles for 99% of timestamp / duration using applications . 
  
   Will come with : 
      o The BASH shell 'built-ins' : timestamp and duration, which make time 
@@ -24,10 +51,13 @@
 
  USERS PLEASE NOTE :    
 
-     THIS PACKAGE IS NOT YET READY .  I am creating the GIT today (2017-04-15) which is my first GitHub project ,
-     to see what facilities GitHub provides & plan how to structure build & repository .
+     THIS PACKAGE IS NOT YET READY .  I am creating the GIT today (2017-04-15) which 
+     is my first GitHub project , to see what facilities GitHub provides & plan how 
+     to structure build & repository .
  
-     This message will disappear in a few days when the project should be considered 'Ready For Download'.
+     This message will disappear in a few days when the project should be considered 
+     'Ready For Download'.
 
-     I would make this GIT private during this period, but I don't want to pay a monthly fee for this.
+     I would make this GIT private during this period, but I don't want to pay 
+     a monthly fee for this.
 
