@@ -13,12 +13,13 @@
     latest C++17+ STL std::clock* & std::time* interfaces.
  
  Why ?
-  Usage of clock_gettime() or gettimeofday() on my 2.9-3.9Ghz Intel i7-4910MQ 4/8 core CPU 
-  has a basic floor minimum latency of @ 600uS (nano-seconds) under Linux .
+  Usage of clock_gettime() or gettimeofday() on my 2.9-3.9Ghz Intel i7-4910MQ
+  4/8 core CPU has a basic floor minimum latency (minimum time that can be measured)
+  of @ 600uS (nano-seconds) under Linux .
    
   This is ONLY because of User<->Kernel Address Space switching, since for 
-  CLOCK_MONOTONIC_RAW clocks, Linux should be only reading the TSC , and 
-  performing the conversion : 
+  CLOCK_MONOTONIC_RAW clocks, Linux should be only reading the TSC on my platform, 
+  and performing the conversion : 
        U64_t s_ns = ( IA64_rdtscp() * vsyscall_gtod_data->mult) 
                   >> vsyscall_gtod_data->shift ;
        *((struct timespec*)tsp) = { .tv_sec  = s_ns >> 32, 
